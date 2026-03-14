@@ -7,13 +7,15 @@ use Illuminate\Http\Request;
 use App\Models\Pet;
 use App\Models\TemuDokter;
 use App\Models\RoleUser;
+use App\Models\Role;
 
 class TemuDokterController extends Controller
 {
     public function index()
     {
         $pet = Pet::with(['pemilik.user'])->get();
-        $dokter = RoleUser::with('user')->where('idrole', 2)->get();
+        $roleDokter = Role::whereNull('deleted_at')->where('nama_role', 'Dokter')->value('idrole');
+        $dokter = RoleUser::with('user')->where('idrole', $roleDokter)->get();
         $antrean = TemuDokter::with(['pet.pemilik.user', 'dokter.user'])
                     ->whereDate('waktu_daftar', today())
                     ->orderBy('no_urut')
@@ -49,7 +51,7 @@ class TemuDokterController extends Controller
                 'status' => 'M',
             ]);
 
-            return redirect()->route('resepsionis.temu-dokter.store')
+            return redirect()->route('resepsionis.temu-dokter.index')
                 ->with('success', 'Temu Dokter berhasil didaftarkan dengan No. Urut ' . $noUrutBaru);
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal menambah antrean: ' . $e->getMessage());

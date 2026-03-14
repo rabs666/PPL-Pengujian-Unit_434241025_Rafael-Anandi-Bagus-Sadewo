@@ -26,7 +26,7 @@ class isAdmin
         $userRole = session('user_role');
 
         // Jika user terautentikasi tetapi bukan admin, return 403
-        if ($userRole === 1) {
+        if ((int)$userRole === 1) {
 
             return $next($request);
         } else {

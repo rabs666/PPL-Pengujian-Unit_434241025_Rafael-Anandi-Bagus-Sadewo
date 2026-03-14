@@ -26,7 +26,7 @@ class isResepsionis
         $userRole = session('user_role');
 
         // Jika user terautentikasi tetapi bukan admin, return 403
-        if ($userRole === 4) {
+        if ((int)$userRole === 4) {
 
             return $next($request);
         } else {

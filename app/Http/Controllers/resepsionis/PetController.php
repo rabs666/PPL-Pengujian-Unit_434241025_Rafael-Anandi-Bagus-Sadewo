@@ -8,15 +8,17 @@ use App\Models\Pemilik;
 use App\Models\Pet;
 use App\Models\JenisHewan;
 use App\Models\RasHewan;
+use App\Models\Role;
 
 class PetController extends Controller
 {
 
     public function index()
     {
+        $rolePemilik = Role::whereNull('deleted_at')->where('nama_role', 'Pemilik')->value('idrole');
 
-        $pemilik = Pemilik::whereHas('user.roles', function($q){
-            $q->where('role.idrole', 5); 
+        $pemilik = Pemilik::whereHas('user.roles', function($q) use ($rolePemilik){
+            $q->where('role.idrole', $rolePemilik);
         })->with('user')->get();
 
         $jenis_hewan = JenisHewan::all();
@@ -57,9 +59,10 @@ class PetController extends Controller
     public function edit($id)
     {
         $data = Pet::with(['pemilik.user', 'ras.jenis'])->findOrFail($id);
+        $rolePemilik = Role::whereNull('deleted_at')->where('nama_role', 'Pemilik')->value('idrole');
 
-        $pemilik = Pemilik::whereHas('user.roles', function($q){
-            $q->where('role.idrole', 5);
+        $pemilik = Pemilik::whereHas('user.roles', function($q) use ($rolePemilik){
+            $q->where('role.idrole', $rolePemilik);
         })->with('user')->get();
 
         $jenis_hewan = JenisHewan::all();

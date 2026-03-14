@@ -1,7 +1,7 @@
 <?php
 
 namespace Tests\Feature;
-
+//php artisan test --filter="EditProfilePemilikTest|TambahPasienTest"
 // use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

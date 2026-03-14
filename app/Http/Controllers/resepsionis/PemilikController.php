@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Resepsionis;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use App\Models\User;
 use App\Models\Pemilik;
+use App\Models\Role;
 use App\Models\RoleUser;
 
 class PemilikController extends Controller
@@ -21,32 +23,41 @@ class PemilikController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama' => 'required|string|max:255',
-            'email' => 'required|email|unique:user,email',
+            'nama'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:user,email',
             'password' => 'required|min:6|confirmed',
-            'no_wa' => 'required|string|max:45',
-            'alamat' => 'required|string|max:255',
+            'no_wa'    => 'required|string|max:45',
+            'alamat'   => 'required|string|max:255',
         ]);
+
+        // Lookup role Pemilik secara dinamis; hanya role aktif (not soft-deleted)
+        $rolePemilik = Role::whereNull('deleted_at')
+                           ->where('nama_role', 'Pemilik')
+                           ->first();
+
+        if (! $rolePemilik) {
+            return back()->with('error', 'Role "Pemilik" tidak ditemukan atau sudah dihapus. Hubungi administrator.');
+        }
 
         DB::beginTransaction();
         try {
 
             $user = User::create([
-                'nama' => $request->nama,
-                'email' => $request->email,
+                'nama'     => $request->nama,
+                'email'    => $request->email,
                 'password' => bcrypt($request->password),
             ]);
 
             RoleUser::create([
                 'iduser' => $user->iduser,
-                'idrole' => 5,
-                'status' => 1
+                'idrole' => $rolePemilik->idrole,
+                'status' => 1,
             ]);
 
             Pemilik::create([
-                'no_wa' => $request->no_wa,
-                'alamat' => $request->alamat,
-                'iduser' => $user->iduser,
+                'no_wa'   => $request->no_wa,
+                'alamat'  => $request->alamat,
+                'iduser'  => $user->iduser,
             ]);
 
             DB::commit();

@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Dokter;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RekamMedis;
+use App\Models\Role;
 
 class RekamMedisController extends Controller
 {
     public function index()
     {
+        $roleDokter = Role::whereNull('deleted_at')->where('nama_role', 'Dokter')->value('idrole');
 
         $roleUserId = auth()->user()
             ->roleUsers()
-            ->where('idrole', 2)
+            ->where('idrole', $roleDokter)
             ->value('idrole_user');
 
         if (!$roleUserId) {
@@ -34,10 +36,11 @@ class RekamMedisController extends Controller
 
     public function show($id)
     {
+        $roleDokter = Role::whereNull('deleted_at')->where('nama_role', 'Dokter')->value('idrole');
 
         $roleUserId = auth()->user()
             ->roleUsers()
-            ->where('idrole', 2)
+            ->where('idrole', $roleDokter)
             ->value('idrole_user');
 
         if (!$roleUserId) {

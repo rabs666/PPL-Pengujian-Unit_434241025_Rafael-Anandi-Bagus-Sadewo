@@ -27,7 +27,15 @@ class DokterController extends Controller
 
     public function store(Request $request)
     {
-        Dokter::create($request->all());
+        $request->validate([
+            'iduser'        => 'required|exists:user,iduser',
+            'alamat'        => 'nullable|string|max:255',
+            'no_hp'         => 'nullable|string|max:45',
+            'bidang_dokter' => 'nullable|string|max:255',
+            'jenis_kelamin' => 'required|in:L,P',
+        ]);
+
+        Dokter::create($request->only(['iduser', 'alamat', 'no_hp', 'bidang_dokter', 'jenis_kelamin']));
 
         return redirect()->route('admin.dokter.index')
             ->with('success', 'Data dokter berhasil ditambahkan!');
@@ -45,8 +53,16 @@ class DokterController extends Controller
 
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'iduser'        => 'required|exists:user,iduser',
+            'alamat'        => 'nullable|string|max:255',
+            'no_hp'         => 'nullable|string|max:45',
+            'bidang_dokter' => 'nullable|string|max:255',
+            'jenis_kelamin' => 'required|in:L,P',
+        ]);
+
         $data = Dokter::findOrFail($id);
-        $data->update($request->all());
+        $data->update($request->only(['iduser', 'alamat', 'no_hp', 'bidang_dokter', 'jenis_kelamin']));
 
         return redirect()->route('admin.dokter.index')
             ->with('success', 'Data dokter berhasil diperbarui!');

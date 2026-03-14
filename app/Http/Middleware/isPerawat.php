@@ -26,7 +26,7 @@ class isPerawat
         $userRole = session('user_role');
 
         // Jika user terautentikasi tetapi bukan admin, return 403
-        if ($userRole === 3) {
+        if ((int)$userRole === 3) {
 
             return $next($request);
         } else {

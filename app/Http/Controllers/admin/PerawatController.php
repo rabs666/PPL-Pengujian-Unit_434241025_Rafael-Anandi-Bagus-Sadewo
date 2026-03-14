@@ -26,7 +26,15 @@ class PerawatController extends Controller
 
     public function store(Request $request)
     {
-        Perawat::create($request->all());
+        $request->validate([
+            'iduser'        => 'required|exists:user,iduser',
+            'alamat'        => 'nullable|string|max:255',
+            'no_hp'         => 'nullable|string|max:45',
+            'jenis_kelamin' => 'required|in:L,P',
+            'pendidikan'    => 'nullable|string|max:255',
+        ]);
+
+        Perawat::create($request->only(['iduser', 'alamat', 'no_hp', 'jenis_kelamin', 'pendidikan']));
 
         return redirect()->route('admin.perawat.index')
             ->with('success', 'Data perawat berhasil ditambahkan!');
@@ -45,8 +53,16 @@ class PerawatController extends Controller
 
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'iduser'        => 'required|exists:user,iduser',
+            'alamat'        => 'nullable|string|max:255',
+            'no_hp'         => 'nullable|string|max:45',
+            'jenis_kelamin' => 'required|in:L,P',
+            'pendidikan'    => 'nullable|string|max:255',
+        ]);
+
         $data = Perawat::findOrFail($id);
-        $data->update($request->all());
+        $data->update($request->only(['iduser', 'alamat', 'no_hp', 'jenis_kelamin', 'pendidikan']));
 
         return redirect()->route('admin.perawat.index')
             ->with('success', 'Data perawat berhasil diperbarui!');

@@ -41,7 +41,7 @@ class UserController extends Controller
 
     public function update(Request $request, $id)
     {
-        $validated = $this->validateUser($request);
+        $validated = $this->validateUser($request, $id);
         $user = User::findOrFail($id);
 
         $updateData = [
@@ -73,11 +73,11 @@ class UserController extends Controller
                          ->with('success', 'User berhasil dihapus!');
     }
 
-    private function validateUser(Request $request)
+    private function validateUser(Request $request, $id = null)
     {
         return $request->validate([
             'nama' => 'required|string|max:255',
-            'email' => 'required|email|unique:user,email,' . ($request->id ?? 'NULL') . ',iduser',
+            'email' => 'required|email|unique:user,email,' . ($id ?? 'NULL') . ',iduser',
             'password' => $request->isMethod('post') ? 'required|string|min:6' : 'nullable|string|min:6',
         ]);
     }
